@@ -1,4 +1,4 @@
-{"schemaVersion":1,"id":"eldershield","version":"1.2.0","name":"Elder Shield","license":"MIT",
+{"schemaVersion":1,"id":"eldershield","version":"1.3.0","name":"Elder Shield","license":"MIT",
 "icon":"assets/eldershield/icon.png","environment":"*",
 "entrypoints":{"main":["eldershield.ElderShield"],"client":["eldershield.ElderShieldClient"]},
 "depends":{"fabricloader":">=0.20.1","minecraft":"~26.4","java":">=25","fabric-api":"*"}}

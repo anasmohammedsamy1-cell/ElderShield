@@ -23,12 +23,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -115,9 +113,9 @@ public class ElderShield implements ModInitializer {
         ServerLevel level = (ServerLevel) p.level();
         Vec3 look = p.getLookAngle();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.5),
-                t -> t != p && t.isAlive() && (t instanceof Enemy || (t instanceof Mob m && m.getTarget() == p)))) {
+                t -> t != p && t.isAlive() && !t.isSpectator() && t != p.getVehicle())) {
             if (e.position().subtract(p.position()).dot(look) < 0 || !d.hit.add(e.getUUID())) continue;
-            e.hurtServer(level, level.damageSources().playerAttack(p), DASH_DAMAGE);
+            if (!e.hurtServer(level, level.damageSources().playerAttack(p), DASH_DAMAGE)) continue;
             e.push(look.x * DASH_KNOCKBACK, 0.4, look.z * DASH_KNOCKBACK);
             hurtShield(p, p.getMainHandItem(), p.getOffhandItem(), 1);
         }
