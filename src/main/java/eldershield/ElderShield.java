@@ -85,7 +85,7 @@ public class ElderShield implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(DashPayload.TYPE, DashPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(DashPayload.TYPE, (payload, context) -> {
             ServerPlayer p = context.player();
-            if (holding(p)) DASHES.putIfAbsent(p.getUUID(), new Dash());
+            if (holding(p) && DASHES.putIfAbsent(p.getUUID(), new Dash()) == null) p.resetFallDistance();
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -95,7 +95,7 @@ public class ElderShield implements ModInitializer {
                 bonus(p, Attributes.ARMOR, "armor", 2.0, has);        // Terraria: +2 defense
                 Dash d = DASHES.get(p.getUUID());
                 if (d == null) continue;
-                if (d.ticks-- > 0 && has) ram(p, d);
+                if (d.ticks-- > 0 && has) { p.resetFallDistance(); ram(p, d); }
                 if (--d.cooldown <= 0) DASHES.remove(p.getUUID());
             }
         });
@@ -113,7 +113,7 @@ public class ElderShield implements ModInitializer {
 
     private static void ram(ServerPlayer p, Dash d) {
         ServerLevel level = (ServerLevel) p.level();
-        Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
+        Vec3 look = p.getLookAngle();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.5),
                 t -> t != p && t.isAlive() && (t instanceof Enemy || (t instanceof Mob m && m.getTarget() == p)))) {
             if (e.position().subtract(p.position()).dot(look) < 0 || !d.hit.add(e.getUUID())) continue;
@@ -130,9 +130,10 @@ public class ElderShield implements ModInitializer {
 
     private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
         if (!(entity instanceof ServerPlayer p)) return true;
+        Dash d = DASHES.get(p.getUUID());
+        if (d != null && d.ticks > 0 && source.is(DamageTypeTags.IS_FALL)) return false; // "MLG" dash
         if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == p) return true;
 
-        Dash d = DASHES.get(p.getUUID());
         if (d != null && d.ticks > 0) return false; // brief immunity while dashing
 
         if (!p.isUsingItem() || !works(p.getUseItem())) return true;
