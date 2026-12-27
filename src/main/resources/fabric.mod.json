@@ -4,9 +4,15 @@
   "version": "1.0.0",
   "name": "Elder Shield",
   "description": "Adding an ElderShield (inspired by shield of cthulhu), instead of useless sponges",
-  "authors": [AnasMola3],
-  "contact": {anasmohammedsamy67@gmail.com},
-  "sources": [https://github.com/anasmohammedsamy1-cell/ElderShield],
+  "authors": [
+    "AnasMola3"
+  ],
+  "contact": {
+    "email": "anasmohammedsamy67@gmail.com"
+  },
+  "sources": [
+    "https://github.com/anasmohammedsamy1-cell/ElderShield"
+  ],
   "license": "MIT",
   "icon": "assets/eldershield/icon.png",
   "environment": "*",
