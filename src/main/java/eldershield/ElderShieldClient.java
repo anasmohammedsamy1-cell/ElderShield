@@ -24,7 +24,7 @@ public class ElderShieldClient implements ClientModInitializer {
 
             if (pressed && has) {
                 if (tapWindow > 0 && cooldown == 0 && !airDashUsed) {
-                    airDashUsed = !p.onGround() && !p.isInWater(); // one dash per jump
+                    airDashUsed = !p.onGround() && !p.isInWater(); // one dash (make it infinite for me only)
                     ClientPlayNetworking.send(new DashPayload());
                     dir = p.getLookAngle();
                     dashTicks = ElderShield.DASH_TICKS;
@@ -35,20 +35,20 @@ public class ElderShieldClient implements ClientModInitializer {
 
             if (dashTicks > 0) {
                 dashTicks--;
-                // on the ground, looking down must not kill the dash
+                // looking on the ground
                 double y = p.onGround() && dir.y < 0 ? p.getDeltaMovement().y : dir.y * 1.1;
                 p.setDeltaMovement(dir.x * 1.1, y, dir.z * 1.1);
-                // bounce back off the first enemy, like Terraria
+                // bounce back off the enemy, like the legend in Terraria
                 if (!p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
                         p.getBoundingBox().inflate(0.4), e -> e != p && e.isAlive() && !e.isSpectator() && e != p.getVehicle()).isEmpty()) {
                     p.setDeltaMovement(-dir.x * 0.6, 0.35, -dir.z * 0.6);
                     dashTicks = 0;
                 } else if (dashTicks == 0) {
-                    p.setDeltaMovement(p.getDeltaMovement().scale(0.4)); // don't keep flying
+                    p.setDeltaMovement(p.getDeltaMovement().scale(0.4)); // don't keep flying dude
                 }
             }
 
-            // double swim speed: one extra helping of water acceleration
+            // double swim speed
             if (has && p.isInWater()) p.moveRelative(0.02f, new Vec3(p.xxa, 0, p.zza));
         });
     }

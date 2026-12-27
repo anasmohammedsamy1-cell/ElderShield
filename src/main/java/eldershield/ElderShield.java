@@ -1,5 +1,6 @@
 package eldershield;
 
+// IMPORTS (APIs and stuff...)
 import java.util.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -36,7 +37,7 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.phys.Vec3;
 
 public class ElderShield implements ModInitializer {
-    // Balance values
+    // SIMPLIFY AI VALUES
     static final float DASH_DAMAGE = 8f;
     static final double DASH_KNOCKBACK = 1.4, BLOCK_KNOCKBACK = 1.0;
     static final int DASH_TICKS = 8, DASH_COOLDOWN = 25;
@@ -46,10 +47,10 @@ public class ElderShield implements ModInitializer {
     static final ResourceKey<Item> KEY = ResourceKey.create(Registries.ITEM, id("elder_shield"));
     public static final Item SHIELD = Registry.register(BuiltInRegistries.ITEM, KEY, new ShieldOfElder(
             new Item.Properties()
-                    .durability(672) // vanilla shield 336 x 2
+                    .durability(672) // vanilla shield x 2 (maybe)
                     .enchantable(14)
                     .repairable(TagKey.create(Registries.ITEM, id("repairs_elder_shield")))
-                    // stops at 1 durability instead of breaking, like the elytra
+                    // ELYTRA stuff tuff
                     .customDamage((stack, amount, entity, slot, onBreak) ->
                             Math.max(0, Math.min(amount, stack.getMaxDamage() - 1 - stack.getDamageValue())))
                     .setId(KEY)));
@@ -72,7 +73,7 @@ public class ElderShield implements ModInitializer {
     public void onInitialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(e -> e.accept(SHIELD));
 
-        // Only the Elder Guardian drops it
+        // elder_guardian only, NOT weather as an example :)
         Identifier elder = Identifier.withDefaultNamespace("entities/elder_guardian");
         LootTableEvents.MODIFY.register((key, table, source, registries) -> {
             if (key.identifier().equals(elder)) {
@@ -89,8 +90,8 @@ public class ElderShield implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 boolean has = holding(p);
-                bonus(p, Attributes.OXYGEN_BONUS, "breath", 1.0, has); // about 2x air time
-                bonus(p, Attributes.ARMOR, "armor", 2.0, has);        // Terraria: +2 defense
+                bonus(p, Attributes.OXYGEN_BONUS, "breath", 1.0, has);
+                bonus(p, Attributes.ARMOR, "armor", 2.0, has);        
                 Dash d = DASHES.get(p.getUUID());
                 if (d == null) continue;
                 if (d.ticks-- > 0 && has) { p.resetFallDistance(); ram(p, d); }
@@ -129,10 +130,10 @@ public class ElderShield implements ModInitializer {
     private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
         if (!(entity instanceof ServerPlayer p)) return true;
         Dash d = DASHES.get(p.getUUID());
-        if (d != null && d.ticks > 0 && source.is(DamageTypeTags.IS_FALL)) return false; // "MLG" dash
+        if (d != null && d.ticks > 0 && source.is(DamageTypeTags.IS_FALL)) return false; // MLGYYY
         if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == p) return true;
 
-        if (d != null && d.ticks > 0) return false; // brief immunity while dashing
+        if (d != null && d.ticks > 0) return false; // immunity while dasing
 
         if (!p.isUsingItem() || !works(p.getUseItem())) return true;
         if (source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypes.THORNS)) return true;
